@@ -5,7 +5,7 @@
 ![architecture](https://img.shields.io/badge/SANA_Video_25_Linear_Attention-red)
 ![task](https://img.shields.io/badge/Video_Generation-magenta)
 ![organization](https://img.shields.io/badge/NVIDIA-green)
-[![note](https://img.shields.io/badge/note-mediumorchid)]() <p style="font-size: 14px;">**SANA-Video 2.5 把混合线性注意力扩到 16B，4 步学生在单张 GB200 上 2.9 秒生成 5 秒 768p 带声音频，约为 50 步教师的 45 倍，HPSv3 还反超教师与少步 H3。**</p>
+[![note](https://img.shields.io/badge/note-mediumorchid)]() <p style="font-size: 14px;">**SANA-Video 2.5 把混合线性注意力扩到 16B，4 步学生在单张 GB200 上 2.9 秒生成 5 秒 768p 带声音频，比 50 步教师快约 45 倍，HPSv3 还反超教师与少步 H3。**</p>
 
 + **CoSMo: A Compact Spectral Space of Body Motion in Video**
 [![paper](https://img.shields.io/badge/Arxiv_2611.33-blue)](https://arxiv.org/abs/2611.33296)
