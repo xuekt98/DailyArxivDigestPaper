@@ -580,6 +580,7 @@ cs.LG / cs.IR），v0.4.0 与 v0.3.0 扫描 7 个分类（无 cs.IR）。线制�
 
 | 日期 | 扫描量 | AIGC 视觉 | LLM/VLM | 全双工语音 | 具身/世界模型 | 当天最值得读 |
 | --- | --- | --- | --- | --- | --- | --- |
+| [2026-11-30](daily_arxiv_digest/2026_11/2026-11-30/) | 1878 | 18 | 20 | 2 | 20 | [把 GRPO 的失败 rollout 变成监督信号：19 个设定全部超过 GRPO](https://arxiv.org/abs/2611.35651) · [视频生成的 RL 奖励换成物理反馈：Physics-IQ 48.3](https://arxiv.org/abs/2611.36916) · [冻结 33B 视频基座、只训 0.34% 参数得到 action-conditioned 世界模型](https://arxiv.org/abs/2611.34435) |
 | [2026-11-27](daily_arxiv_digest/2026_11/2026-11-27/) | 1427 | 18 | 20 | 2 | 20 | [按技能拆开看 Flow-GRPO：四类技能是锐化、只有空间关系是解锁](https://arxiv.org/abs/2611.33316) · [HoloBrain-0.5：1 万小时、15 种本体，真机后训练 94.52% 超过 π0.5 的 86.25%](https://arxiv.org/abs/2611.34449) · [推理长度该用 RL 压还是用蒸馏分档：AIME25 省 70% 思考 token 但合并训练会塌](https://arxiv.org/abs/2611.32131) |
 | [2026-11-26](daily_arxiv_digest/2026_11/2026-11-26/) | 1367 | 17 | 20 | 3 | 20 | [RL 训练时把被利用的验证器环境在线修好：累计 reward hacking 从 36.9% 压到 0.06%](https://arxiv.org/abs/2611.32037) · [一面镜子就打穿五类机器人策略：镜面桌面成功率掉 62.5 个点](https://arxiv.org/abs/2611.33010) · [单张 RTX 5090 上 15.1 ms 的 4D 世界-动作模型：成功率领先基线 20.8 分](https://arxiv.org/abs/2611.31705) |
 | [2026-11-25](daily_arxiv_digest/2026_11/2026-11-25/) | 1760 | 17 | 20 | 3 | 20 | [给 MLLM 装上多视角几何：四个空间基准最多 +22.26 分、推理比工具型 agent 快约 100 倍](https://arxiv.org/abs/2611.28649) · [RL 还没开始就能算出 judge 会被从哪钻空子：36 次 GRPO×7 judge 设计里 12/12 命中](https://arxiv.org/abs/2611.29651) · [4.5B 世界-动作模型压到每个动作块 135 ms、边缘端 30Hz 闭环](https://arxiv.org/abs/2611.28943) |
@@ -629,6 +630,159 @@ cs.LG / cs.IR），v0.4.0 与 v0.3.0 扫描 7 个分类（无 cs.IR）。线制�
 | [2026-10-07](daily_arxiv_digest/2026_10/2026-10-07/) | 531 | 10 | 10 | 10 | 10 | 10 | [World Models' Last Exam 实测物理一致性](https://arxiv.org/abs/2610.08791) · [QF3 首个从零训练人形策略的离策略流 RL](https://arxiv.org/abs/2610.08789) · [PERSIST 记忆要区分「原本」与「现在」](https://arxiv.org/abs/2610.07725) |
 | [2026-10-06](daily_arxiv_digest/2026_10/2026-10-06/) | 879 | 10 | 10 | 10 | 10 | 10 | [EvoMem-VLA 记忆存错了东西](https://arxiv.org/abs/2610.05418) · [H-JEPA 分层世界模型 18%→73%](https://arxiv.org/abs/2610.06805) · [S2PD 物理一致性来自串行深度](https://arxiv.org/abs/2610.06847) |
 | [2026-10-05](daily_arxiv_digest/2026_10/2026-10-05/) | 648 | 10 | 10 | 10 | 10 | 10 | [ID-Forcing (长视频 KV-provenance)](https://arxiv.org/abs/2610.03120) · [JEPA 可规划性诊断](https://arxiv.org/abs/2610.03137) · [AURAL 隐式推理降延迟 11.8x](https://arxiv.org/abs/2610.01560) |
+
+## 2026-11-30
+
+- **arXiv 批次窗口**：**listing day 2026-11-26 + 2026-11-27 合并批次**（美东 11 月起为冬令时（EST, UTC-5），14:00 ET 的投稿截止对应 **19:00Z**）
+  - listing 11-26 = `2026-11-25T19:00:00Z – 2026-11-26T19:00:00Z`（周三 14:00 – 周四 14:00 ET 队列）
+  - listing 11-27 = `2026-11-26T19:00:00Z – 2026-11-27T19:00:00Z`（周四 14:00 – 周五 14:00 ET 队列）
+  - 两段合并在 **2026-11-30 01:00 UTC**（美东 11-29 20:00 ET 周日晚）一次性公告；
+    arXiv 列表页把这份公告标成 **"Mon, 30 Nov 2026"**（分组标签 = 公告的 UTC 日期，与本项目的 listing 日差一天）
+- **扫描**：本轮重抓 listing 11-25 / 11-26 / 11-27 三个窗口，合计 **1901 篇去重**
+  （11-25 窗口 1035 原始 / **727 去重**、11-26 窗口 825 原始 / **599 去重**、11-27 窗口 803 原始 / **575 去重**）；
+  扣除历史日报已发过的 **23 篇**（全在 11-25 窗口）后，候选池 = **1878 篇从未出现在任何日报里的论文**
+  （11-25 窗口未发余量 **704 篇** + 11-26 窗口全部 **599 篇** + 11-27 窗口全部 **575 篇**）
+- **全文精读**：**60 篇**，抽取作者机构与论文原图（**114 张**）
+- **入选论文的窗口归属**：11-25 窗口结转 **46 篇** + 11-26 窗口 **8 篇** + 11-27 窗口 **6 篇**
+- **研究线**：**4 个 axis × 10 个 direction**（skill v0.8.1 口径），当天目标 **60 篇**，实际 **60 篇**，全局无重复
+  - `aigc_visual` 18 篇（aigc_generation 10 / aigc_editing 5 / aigc_rl 3），base 15，**超基准 3**
+  - `llm_vlm` 20 篇（llm_core 8 / vlm_core 5 / llm_vlm_rl 7），base 18，**超基准 2，撞到 axis 上限 20**
+  - `duplex_speech` 2 篇（duplex_speech_core 1 / speech_rl 1），base 12，**缺 10 个名额**
+  - `world_embodied` 20 篇（world_model 7 / embodied_ai 13），base 15，**超基准 5，撞到 axis 上限 20**
+- **Wild-card**：本批 **0 篇** —— aigc_visual（aigc_generation 150 / aigc_editing 64 / aigc_rl 14 篇够格候选）都远超本轴 18 个席位，名额全部由同轴内更靠前的论文占满；llm_vlm（llm_core 406 / vlm_core 210 / llm_vlm_rl 95 篇够格候选）远超本轴 20 个席位，本轴已撞到 axis 上限 20，没有启用任何补位名额；duplex_speech（duplex_speech_core 34 / speech_rl 2 篇够格候选），供给本身就不足；按「让出而不是被填充」的口径，缺的 10 个名额让给其他轴；world_embodied（world_model 69 / embodied_ai 259 篇够格候选）远超本轴 20 个席位，本轴已撞到 axis 上限 20，没有启用任何补位名额。
+- **机构标注**：60 篇逐篇核对 PDF 首页与作者脚注，机构行内编号已拆开、跨行脚注已合并、作者行与版权行已剔除；
+  **2 篇** PDF 首页没有可确认的作者机构行（`2611.33733`、`2611.33962`），按「不得编造」标 `[unverified]`，
+  未据邮箱域名或致谢反推
+- **去重**：已排除历史日报发过的 **2307 篇**；本轮选稿与历史日报 **0 重复**，选稿内部 **0 重复**
+
+> ⚠️ **交叉更正：2026-11-30 23:00 CST 那轮 cron 没有触发，本份日报是 2026-12-01 补跑的。**
+> 定时任务 `0 23 * * *`（Asia/Shanghai）的运行历史里，11-29 23:00 之后直接跳到 12-01 23:00，
+> **11-30 23:00 那个槽位没有任何 run 记录**——调度器当时根本没触发（那一晚桌面端未运行或机器休眠），
+> 不是跑失败。因此本应属于 **2026-11-30** 的那份日报（listing 11-26 + 11-27 合并批次）当时没有产出。
+> 本轮在 **2026-12-01 15:29 CST** 补跑，抓取的是同一份合并批次，目录名仍按「公告日」取 **2026-11-30**。
+> 另：listing 11-30（周五→周一队列）的公告在 **2026-12-01 01:00 UTC（= 12-01 09:00 CST）**，
+> 属于 **2026-12-01** 那一份日报，留给 12-01 23:00 那轮处理。
+
+> ⚠️ **合并批次横跨两个 listing 日窗口，本轮按 `--days 20261125,20261126,20261127` 一次抓全。**
+> 2026-11-26（周四）是美国感恩节，arXiv 当天不发布任何公告，
+> 「周三 14:00 – 周四 14:00 ET」队列（listing 11-26）被顺延，
+> 与「周四 14:00 – 周五 14:00 ET」队列（listing 11-27）合并在 11-29 20:00 ET 一起发出——
+> 与 2026-11-11 退伍军人节那次的形态一致（那一轮合并批次横跨 11-11 与 11-12 两个窗口）。
+> 只用 `--auto 6` 会只选中更新的那个非空 listing 日（11-27），**漏掉前半段**。
+
+> ⚠️ **11-25 窗口这轮终于回填完整**：上一份日报抓的时候是 974 原始 / 689 去重（cs.CV 274），
+> 本轮重抓变成 **1035 原始 / 727 去重（cs.CV 291）**，**又回填 61 篇**，
+> 列表页显示的 cs.CV 条数与 API 侧的缺口已经补平。这些新回填的论文从未被任何日报覆盖过，按惯例一并进池。
+
+> ⚠️ **候选池构成：11-25 余量 + 11-26 新 + 11-27 新。**
+> 11-25 窗口这轮有 **23 篇**已被上一份日报发过（上一份的 60 篇里 23 篇取自该窗口），
+> 扣除后余 **704 篇**进池；11-26 与 11-27 两个窗口此前从未公告过，**1174 篇**全部是新论文。
+> 结转 11-25 的理由与前几轮一致：上一份因 `AXIS_CAP = 20` 落选的 rel≥9 全部还在这个窗口里，
+> 结转才能给它们第二次机会。
+
+> ⚠️ **14 篇 rel≥9 因配额上限落选（Skipped, over quota），本轮一个都没有「捡漏」。**
+> `llm_vlm_rl` 有 12 篇 rel≥9 供给、本轴只拿到 7 篇，落选 5 篇：
+> `2611.36409` Task-Aware Reasoning for Unified Multi-Task Visual Grounding、
+> `2611.36485` Scrutinizing the Scrutinizer: Reward-Aligned RAG Generators、
+> `2611.36766` Beyond Majority Vote: Judge-Guided Test-Time Reinforcement Learning、
+> `2611.36866` Reducing Hallucinations in Multimodal LLMs with Modality-Aware Sparse Attention、
+> `2611.37368` Not All Tokens Should Be Treated Equally: Context Credits Reassignment；
+> `embodied_ai` 有 18 篇 rel≥9 供给、本轴只拿到 13 篇，落选 5 篇：
+> `2611.35914` Scene-aware Navigation with Spatial Memory、
+> `2611.36143` Grasping in the Dark with In-Hand Proximity、
+> `2611.36260` HuScale: Scalable Task-Level Data Generation for Humanoid Loco-Manipulation、
+> `2611.37941` COMPASS: Bridging Agentic Reasoning and Dexterous Policies、
+> `2611.35507` SteerUMI: Robot-Free Human-in-the-Loop Post-Training；
+> 另有 `world_model` 落选 3 篇（`2611.36476` CamCanvas、`2611.37003` World-R0、`2611.37579` Predicting Sight and Sound）
+> 与 `llm_core` 落选 1 篇（`2611.38132` Skill-Venus）。
+> 原因不是相关性不够，而是 **`AXIS_CAP = 20` 是绝对上限**——
+> `llm_vlm` 与 `world_embodied` 两轴都正好顶在 20 篇，再多一篇就越界；
+> 按项目口径「上限优先于『rel≥9 必进』」，这 14 篇如实记为落选，不做任何越界替补。
+
+> ⚠️ **duplex_speech 这条轴的供给断供，本轮仍然只有 2 篇。**
+> 全量关键词扫描的证据：候选池 1878 篇里 primary 落在 `duplex_speech_core` 的有 **34 篇**
+> （其中 rel≥8 仅 4 篇、rel≥9 为 0），`speech_rl` 的够格候选只有 **2 篇**（rel≥9 恰好 1 篇）。
+> 换句话说，这一批 arXiv 里只出现了 1 篇真正用 RL 训练语音模型的论文（InstructTTS-OPD），
+> **不是归类漏了，是这条子方向本身就是小众**。
+> 按「薄 direction 让出名额而不是被填充」的口径，缺的 10 个名额让给了 aigc_visual、llm_vlm 与 world_embodied。
+
+> ⚠️ **direction tie-break 复审：RL 口径按 skill v0.8.1 执行，全量扫描无改判。**
+> 本轮对所有摘要里出现 GRPO / DPO / PPO / RLHF / reward model / preference optimization 的候选做了统一复核，
+> 判据是**训练方法**而不是标题：只有当 RL / 偏好优化是论文自身的训练方法或研究对象时才归 `*_rl`。
+> 典型的两篇：InstructTTS-OPD 先用 GRPO 训三个单目标教师再 on-policy 蒸馏 → `speech_rl`；
+> Best-of-N 测试时 steering 那篇研究的是 VLA 上的 reward hacking，主体仍是 VLA 策略 → `embodied_ai`。
+
+> ⚠️ **给下一轮（2026-12-01 23:00 CST）的交接提示（重要）**：
+> 1. **下一轮处理的是 listing day 2026-11-30 的批次，公告日 = 2026-12-01。**
+>    本轮 `--auto 6` 已探测到它：**930 原始 / 662 去重，id 区间 `2611.39981..2611.41712`，
+>    published 区间 `2026-11-29T19:02:22Z .. 2026-11-30T17:40:25Z`，
+>    指纹 sha1:375b771a032a，分类 cs.AI 237 / cs.LG 217 / cs.CV 240 / cs.RO 124 / cs.CL 85 / cs.IR 19 / cs.SD 6 / eess.AS 2**。
+> 2. ⚠️ **那个批次横跨三个 listing 窗口，必须一次抓全**：`--days 20261128,20261129,20261130`。
+>    「周五 14:00 – 周一 14:00 ET」队列覆盖 11-28 / 11-29 / 11-30 三个窗口，
+>    **`--auto 6` 只会选中更新的那个非空 listing 日（11-30），会漏掉前两段**——
+>    这正是 11-30 那个合并批次当初差点被漏掉的同一个坑。
+> 3. **注意索引回填**：公告（2026-12-01 01:00 UTC = 09:00 CST）后 1 小时只能索引到约 20%、
+>    +25 小时才接近全量；12-01 23:00 CST 那轮只晚约 **14 小时**，**很可能只看到一部分**——
+>    规模明显偏小时不要当成完整批次，在 index.md 登记实测规模并留好交接提示，下一轮再补发全量。
+> 4. **11-25 窗口这轮已回填完整**：974 原始 / 689 去重 → **1035 原始 / 727 去重（cs.CV 291）**，
+>    与上一份日报记录的基线做差集得到 **+61 篇**新论文；下一轮重抓时继续用
+>    `974 / 689 / sha1:a2433b4bfbb9` 做基线做差集，只报新增。
+> 5. 本轮 arXiv API **未出现 429**；窗口继续用 `scrape.py` 的 `window_bounds()` 取（11 月为 EST，19:00Z），
+>    **不要硬编码 18:00**。
+
+**各 direction 的候选池与供给密度**（rel≥5 下限后）：
+
+| direction | 够格候选 | rel≥9 | rel≥8 | 入选 | 基准 |
+| --- | --- | --- | --- | --- | --- |
+| `aigc_generation` | 150 | 8 | 47 | 10 | 8 |
+| `aigc_editing` | 64 | 3 | 21 | 5 | 4 |
+| `aigc_rl` | 14 | 2 | 11 | 3 | 3 |
+| `llm_core` | 406 | 9 | 53 | 8 | 8 |
+| `vlm_core` | 210 | 5 | 31 | 5 | 5 |
+| `llm_vlm_rl` | 95 | 12 | 51 | 7 | 5 |
+| `duplex_speech_core` | 34 | 0 | 4 | 1 | 8 |
+| `speech_rl` | 2 | 1 | 1 | 1 | 4 |
+| `world_model` | 69 | 10 | 36 | 7 | 7 |
+| `embodied_ai` | 259 | 18 | 101 | 13 | 8 |
+
+入选的 60 篇里最低 relevance 是 **8**（54 篇 rel 9 + 6 篇 rel 8），
+完整明细（含每篇的 rel / quality / 窗口 / 标题 / 落选原因）在生成期的 `selection_solver.json` 里，临时目录清理后即不再保留。
+
+### 当天最值得读的 3 篇
+
+1. **[Failed Rollouts Still Teach: Teacher-Free Supervision for Code Repair](https://arxiv.org/abs/2611.35651)**
+   （llm_vlm_rl #1 · score 9.0）— **把 GRPO 里被扔掉的失败 rollout 变成监督信号，19 个设定全部超过 GRPO。**
+   背景：GRPO 训练时，采样出来的失败解通常被直接丢弃——它们消耗了整份 rollout 预算，却什么也没换来。
+   这篇的做法是不去找标准答案，而是用 **repair witness**（canonical token edit distance 找最近的可编译实现）
+   当作目标，去监督那些失败的提议，等于免费给失败轨迹配了一个「本来该长成什么样」的标签。
+   数字很硬：**19 个设定全部超过 GRPO**；HumanEval+ 上修好的 bug 从 73% 到 82%，领先 GRPO **37 到 58 个点**。
+   推论很直接：**在「只收成功样本」的算法里，失败样本不是废料，是没被利用的监督信号**——
+   同样的 rollout 预算，换一个标注来源就换出这么大的收益。
+   建议：如果你在做代码类 RL，或任何「验证器只给 0/1 反馈」的任务，先别急着加采样轮数，
+   试试把失败样本按可修复性（能否编译、与最近实现的距离）重新标一遍。
+
+2. **[Aligning Physical Reasoning and Video Generation via Coupled Reinforcement Learning](https://arxiv.org/abs/2611.36916)**
+   （aigc_rl #1 · score 9.0）— **视频生成的 RL 奖励被换成了物理反馈：先想清楚，再画出来。**
+   背景：视频生成的 RL 奖励一直偏主观——好不好看、像不像人评。
+   CoDanceRL 用 **Coupled Policy Optimization** 把 VLM reasoner 与 flow 视频生成器联训，
+   配 **Physics-Aware Feedback** 与 **Hierarchical Reward Normalization**，
+   让「物理推理对不对」直接进入生成器的梯度。
+   数字：**Physics-IQ Verified 得分 48.3、RBench 67.9**，WorldArena 闭环成功率同样明显超过基线。
+   推论：**视频 RL 的下一阶段不是把画质奖励调得更细，而是把外部可验证的物理量接进奖励**——
+   这跟同批 world_model 那侧的「用 critic 对齐物理动力学」其实是同一个方向的两面。
+   建议：读这篇时对照同批的 WorldInteract（Material-Aware RL 用可验证物理奖励精修材料行为），
+   两篇一起看，能看清「物理奖励进视频生成」这件事目前做到什么程度。
+
+3. **[Most of the Way There: Turning a Strong Video Prior into an Action-Conditioned World Model](https://arxiv.org/abs/2611.34435)**
+   （world_model #1 · score 9.0）— **冻结一个 33B 视频基座、只训 0.34% 的参数，就得到 action-conditioned 世界模型。**
+   背景：过去做可行动的世界模型，常见做法是从头训、或者把整个视频生成器都微调一遍，成本很高。
+   Dianjing 走的是「**冻结 MiniMax H3 这个 33B 视频基座，只训 0.34% 参数**」的路子，
+   并且把训练集中在高噪声层，用约 **65 小时机器人视频**就完成了 action-conditioned 化，
+   WorldOracle 五个赛道里四项最佳。
+   推论：**强视频先验缺的从来不是容量，而是「让动作进去」的那一小块可训练结构**——
+   把训练预算集中到高噪声层，等于只改「动作用什么姿势显影」这一段。
+   建议：想复现这条路的，先量一下自己手上的视频基座究竟有多大比例的参数是真正需要动的，
+   再看质量是否随可训练比例下降——0.34% 是一个很强的起点参照。
 
 ## 2026-11-27
 
