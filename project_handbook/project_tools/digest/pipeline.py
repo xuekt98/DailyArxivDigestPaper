@@ -10,12 +10,12 @@ mechanical lives here so a daily run only has to author two inputs:
   <work>/index_section.md        -- the index.md toc row + detail section
 
 Subcommands:
-  pool      build wide keyword candidate pools for the 4 axes
+  pool      build wide keyword candidate pools for the 5 axes
   vocab     write per-direction task badge vocabularies
-  spec      write meta_spec.md + assign_meta_{a..d}.json for the meta workers
+  spec      write meta_spec.md + assign_meta_{a..e}.json for the meta workers
   select    validate the authored selection and emit selection.json/shortlist.json
-  checkmeta validate the 4 meta modules against the meta contract
-  render    write 8 md files + res/ figures
+  checkmeta validate the 5 meta modules against the meta contract
+  render    write 10 md files + res/ figures
   verify    full structural verification of the rendered output
   index     insert the authored toc row + detail section into index.md
 
@@ -35,63 +35,68 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 
 # ---------------------------------------------------------------------------
-# skill v0.8.0: 4 axes x 10 directions, day target 60.
-#   aigc_visual   = AIGC image/video/3D/4D generation & editing
-#                   (aigc_generation / aigc_editing / aigc_rl)
-#   llm_vlm       = LLM + VLM + their RL
-#                   (llm_core / vlm_core / llm_vlm_rl)
-#   duplex_speech = full-duplex / real-time / streaming speech LMs, TTS
+# skill v0.9.0: 5 axes x 9 directions, day target 100.
+#   aigc_3d       = AIGC generation / editing / 3D reconstruction
+#                   (aigc_generation / aigc_editing / recon_3d)
+#   rl             = all reinforcement learning, whatever the modality
+#                   (rl_general) -- speech RL excepted
+#   llm_mllm       = language models + multimodal models (llm_mllm)
+#   world_embodied = world models / embodied AI (world_model / embodied)
+#   duplex_speech  = full-duplex / real-time / streaming speech LMs, TTS
 #                   (duplex_speech_core / speech_rl)
-#   world_embodied= world models + embodied AI / VLA / robot learning
-#                   (world_model / embodied_ai)
 # ---------------------------------------------------------------------------
-AXES = ["aigc_visual", "llm_vlm", "duplex_speech", "world_embodied"]
-DAILY_TOTAL = 60
-AXIS_CAP = 20
-AXIS_BASE = {"aigc_visual": 15, "llm_vlm": 18,
-             "duplex_speech": 12, "world_embodied": 15}
-DIR_BASE = {"aigc_generation": 8, "aigc_editing": 4, "aigc_rl": 3,
-            "llm_core": 8, "vlm_core": 5, "llm_vlm_rl": 5,
-            "duplex_speech_core": 8, "speech_rl": 4,
-            "world_model": 7, "embodied_ai": 8}
+AXES = ["aigc_3d", "rl", "llm_mllm", "world_embodied", "duplex_speech"]
+DAILY_TOTAL = 100
+AXIS_CAP = 35
+AXIS_BASE = {"aigc_3d": 30, "rl": 21, "llm_mllm": 22,
+             "world_embodied": 18, "duplex_speech": 9}
+DIR_BASE = {"aigc_generation": 18, "aigc_editing": 5, "recon_3d": 7,
+            "rl_general": 21, "llm_mllm": 22,
+            "world_model": 7, "embodied": 11,
+            "duplex_speech_core": 6, "speech_rl": 3}
 AXIS_DIRS = {
-    "aigc_visual": ["aigc_generation", "aigc_editing", "aigc_rl"],
-    "llm_vlm": ["llm_core", "vlm_core", "llm_vlm_rl"],
+    "aigc_3d": ["aigc_generation", "aigc_editing", "recon_3d"],
+    "rl": ["rl_general"],
+    "llm_mllm": ["llm_mllm"],
+    "world_embodied": ["world_model", "embodied"],
     "duplex_speech": ["duplex_speech_core", "speech_rl"],
-    "world_embodied": ["world_model", "embodied_ai"],
 }
 DIRECTIONS = [d for a in AXES for d in AXIS_DIRS[a]]
 DIR_AXIS = {d: a for a, ds in AXIS_DIRS.items() for d in ds}
+# skill v0.9.0: 10 arXiv categories (old 8 + cs.SE + cs.HC)
+CATS = ["cs.CV", "cs.CL", "cs.AI", "cs.LG", "cs.RO",
+        "cs.SD", "cs.IR", "eess.AS", "cs.SE", "cs.HC"]
 
 AXIS_CN = {
-    "aigc_visual": ("AIGC 视觉生成与编辑", "AIGC-visual",
-                    "图像 / 视频 / 3D / 4D 内容的生成与编辑，以及面向视觉生成的 "
-                    "RL / 偏好优化与奖励模型"),
-    "llm_vlm": ("LLM / VLM 与其强化学习", "LLM-VLM",
-                "大语言模型与视觉语言模型的设计、推理、agent、效率与上下文工作，"
-                "以及面向 LLM / VLM 的 RL 与偏好优化、奖励模型"),
+    "aigc_3d": ("AIGC 生成 / 编辑 / 3D 重建", "AIGC-3D",
+                "图像 / 视频 / 3D / 4D 内容的生成与编辑，以及从观测中恢复几何的 3D 重建"),
+    "rl": ("强化学习（跨模态）", "RL",
+           "各模态的强化学习与偏好优化：算法与理论、RLHF / DPO / GRPO、奖励模型、"
+           "agent RL、扩散 RL 与机器人策略优化"),
+    "llm_mllm": ("LLM 与多模态模型", "LLM-MLLM",
+                 "语言模型与多模态模型的设计、推理、agent、效率、上下文与安全，"
+                 "含视频理解、GUI agent 与文档理解"),
+    "world_embodied": ("具身智能与世界模型", "embodied",
+                       "世界模型、学习型模拟器与具身智能，含移动操作、人形控制、"
+                       "触觉反射、VLA 策略与真机部署"),
     "duplex_speech": ("全双工语音与语音 LM", "duplex-speech",
                       "全双工 / 实时 / 流式语音语言模型、speech-to-speech 语音助手、"
                       "TTS / 语音克隆 / 语音转换，以及语音大模型的 RL 与奖励模型"),
-    "world_embodied": ("具身智能与世界模型", "embodied",
-                       "世界模型、学习型模拟器与具身智能，含移动操作、人形控制、"
-                       "触觉反射、VLA 策略与面向具身任务的强化学习"),
 }
 DIR_CN = {
     "aigc_generation": "AIGC 生成（图像 / 视频 / 3D / 4D）",
     "aigc_editing": "AIGC 编辑（指令编辑 / 修补 / 个性化）",
-    "aigc_rl": "面向视觉生成的 RL 与奖励模型",
-    "llm_core": "LLM 核心（架构 / 推理 / agent / 效率 / 上下文）",
-    "vlm_core": "VLM 核心（多模态架构 / 理解 / 视频 / GUI agent）",
-    "llm_vlm_rl": "LLM / VLM 的 RL 与偏好优化",
+    "recon_3d": "3D 重建（NeRF / 3DGS / 深度 / 占据）",
+    "rl_general": "强化学习（算法 / 对齐 / 奖励 / agent）",
+    "llm_mllm": "LLM 与多模态模型（架构 / 推理 / agent / 效率 / 视频 / GUI）",
+    "world_model": "世界模型与学习型模拟器",
+    "embodied": "具身智能与机器人学习",
     "duplex_speech_core": "全双工语音与语音 LM",
     "speech_rl": "语音 LM 的 RL 与偏好优化",
-    "world_model": "世界模型与学习型模拟器",
-    "embodied_ai": "具身智能与机器人学习",
 }
 
 # ---------------------------------------------------------------------------
-# task badge vocabularies (skill v0.8.0 assets/entry.template.md, 10 disjoint
+# task badge vocabularies (skill v0.9.0 assets/entry.template.md, 9 disjoint
 # per-direction lists) + a small number of tracked extras
 # ---------------------------------------------------------------------------
 VOCAB_BASE = {
@@ -105,13 +110,13 @@ VOCAB_BASE = {
         "Inpainting", "Outpainting", "Instruction_Editing",
         "Identity_Preservation", "Style_Transfer", "Subject_Personalization",
     ],
-    "aigc_rl": [
-        "RL_for_Diffusion", "RL_for_Flow_Matching", "Diffusion_DPO",
-        "Reward_Model_Image", "Reward_Weighted_Regression",
-        "Best_of_N", "Rejection_Sampling", "Classifier_Guidance",
-        "GenEval", "DrawBench", "HPSv2", "Aesthetic_Scoring",
+    "recon_3d": [
+        "NeRF", "Radiance_Field", "Novel_View_Synthesis",
+        "3D_Gaussian_Splatting", "Gaussian_Splatting",
+        "Multi_View_Reconstruction", "Single_View_Reconstruction", "Sparse_View",
+        "Mesh_Reconstruction", "Occupancy", "SDF", "Point_Cloud", "Depth_Estimation",
     ],
-    "llm_core": [
+    "llm_mllm": [
         "LLM_Architecture", "MoE", "State_Space_Model", "Pretraining", "Scaling_Law",
         "Reasoning", "Chain_of_Thought", "Test_Time_Compute", "Verifier",
         "Agent", "Tool_Use", "Function_Calling", "Multi_Agent", "Code_Agent",
@@ -119,8 +124,6 @@ VOCAB_BASE = {
         "Distillation", "Long_Context", "RAG", "Retrieval", "In_Context_Learning",
         "Hallucination", "Safety_Alignment", "Watermarking", "Model_Editing",
         "Code_Generation", "Math_Reasoning",
-    ],
-    "vlm_core": [
         "VLM_Architecture", "MLLM", "Vision_Language_Model", "Visual_Instruction_Tuning",
         "Image_Captioning", "VQA", "Visual_Grounding", "Spatial_Reasoning",
         "Video_Understanding", "Video_QA", "Temporal_Grounding",
@@ -128,11 +131,15 @@ VOCAB_BASE = {
         "Document_Understanding", "Chart_Understanding", "OCR",
         "Multimodal_Hallucination", "Multimodal_Reasoning",
     ],
-    "llm_vlm_rl": [
+    "rl_general": [
         "RLHF", "PPO_RLHF", "RLAIF", "DPO", "IPO", "KTO", "ORPO",
         "GRPO", "RLVR", "Reward_Modeling", "Preference_Optimization",
         "Process_Reward_Model", "Outcome_Reward_Model",
         "Agent_RL", "RL_Reasoning", "Exploration", "Reward_Hacking",
+        "PPO", "SAC", "TD3", "DQN", "Actor_Critic", "Offline_RL",
+        "MARL", "QMIX", "MAPPO", "Model_Based_RL", "RL_Theory",
+        "RL_for_Diffusion", "Diffusion_DPO", "GenEval", "HPSv2",
+        "Sim_to_Real_RL", "Robot_Policy_Optimization",
         "Multimodal_RLHF", "Multimodal_DPO", "Multimodal_GRPO",
         "VLM_Reward_Model", "VLFeedback", "MMAU", "RewardBench",
     ],
@@ -154,7 +161,7 @@ VOCAB_BASE = {
         "Neural_Simulator", "Learned_Simulator", "JEPA", "Dreamer",
         "Model_Based_RL", "Planning_with_World_Model", "Action_Conditioned_Prediction",
     ],
-    "embodied_ai": [
+    "embodied": [
         "Embodied_Agent", "Visual_Navigation", "Manipulation", "Dexterity",
         "Sim_to_Real", "Robot_Learning", "VLA_Model", "Robot_Foundation_Model",
         "Diffusion_Policy", "Action_Chunking", "Tactile_Sensing",
@@ -165,19 +172,22 @@ VOCAB_BASE = {
 VOCAB_EXTRA = {
     "aigc_generation": [
         "Video_Acceleration", "Diffusion_Distillation", "Tokenizer_Compression",
-        "Motion_Generation", "4D_Reconstruction", "Scene_Generation",
+        "Motion_Generation", "Scene_Generation",
     ],
     "aigc_editing": ["Video_Inpainting", "Layout_Control", "Identity_Generation"],
-    "aigc_rl": ["Reward_Model_Video", "RL_for_Video", "Preference_Optimization_Visual",
-                 "RL_for_3D_Generation"],
-    "llm_core": [
+    "recon_3d": ["Sparse_View_Reconstruction", "Multi_View_Stereo",
+                 "Scene_Reconstruction", "Depth_Completion", "Neural_Implicit",
+                 "Object_Reconstruction", "Point_Cloud_Registration"],
+    "rl_general": ["RL_for_Reasoning", "GRPO_Video", "Reward_Model_Multimodal",
+                   "Offline_RL_General", "MARL_Communication",
+                   "RL_For_Embodiment", "RL_for_Generative_Models",
+                   "Reward_Verification", "Policy_Optimization"],
+    "llm_mllm": [
         "Reasoning_Distillation", "LLM_Evaluation", "Agent_Memory",
         "Long_Context_Compression", "Data_Curation", "Sparse_Attention",
-        "Training_Infrastructure",
+        "Training_Infrastructure", "Video_Captioning", "Grounding_Accuracy",
+        "Omni_Model", "Test_Time_Adaptation", "Memorization_Privacy",
     ],
-    "vlm_core": ["Video_Captioning", "Grounding_Accuracy", "Omni_Model",
-                 "Test_Time_Adaptation"],
-    "llm_vlm_rl": ["RL_for_Reasoning", "GRPO_Video", "Reward_Model_Multimodal"],
     "duplex_speech_core": [
         "Speech_Recognition", "Speech_Enhancement", "Speech_Editing",
         "Neural_Audio_Codec", "Low_Resource_ASR", "Accent_Conversion",
@@ -188,7 +198,7 @@ VOCAB_EXTRA = {
                    "RL_for_Audio_Generation"],
     "world_model": ["World_Action_Model", "Video_Prediction", "Driving_Simulation",
                     "Traversability_Estimation"],
-    "embodied_ai": [
+    "embodied": [
         "Mobile_Manipulation", "Humanoid_Control", "Policy_Diffusion",
         "Scene_Reconstruction", "Robot_Foundation_Pretraining",
         "Planning_with_Reward_Model", "Physics_Simulator",
@@ -197,57 +207,107 @@ VOCAB_EXTRA = {
 }
 
 META_ASSIGN = {
-    "meta_a": ["aigc_generation", "aigc_editing", "aigc_rl"],
-    "meta_b": ["llm_core", "vlm_core"],
-    "meta_c": ["llm_vlm_rl"],
-    "meta_d": ["duplex_speech_core", "speech_rl"],
-    "meta_e": ["world_model", "embodied_ai"],
+    "meta_a": ["aigc_generation", "aigc_editing", "recon_3d"],
+    "meta_b": ["rl_general"],
+    "meta_c": ["llm_mllm"],
+    "meta_d": ["world_model", "embodied"],
+    "meta_e": ["duplex_speech_core", "speech_rl"],
 }
 
 # ---------------------------------------------------------------------------
 # wide candidate-pool sweep (supplementary to scrape.py's own taxonomy)
 # ---------------------------------------------------------------------------
 POOL_EXTRA = {
-    "aigc_visual": r"""
+    # ---- skill v0.9.0: aigc_3d (generation / editing / 3D reconstruction) ----
+    "aigc_3d": r"""
         \bgenerat\w+ (image|video|scene|3d|view|avatar|character|mesh|point cloud)\b
         |\bimage-to-video\b|\bvideo-to-video\b|\btext2image\b|\btext2video\b|\bt2i\b|\bt2v\b
         |\bautoregressive (image|video)\b|\bdiffusion\b|\bflow matching\b
-        |\bgaussian splatting\b|\b3dgs\b|\bnerf\b|\bnovel view\b|\bview synthesis\b
-        |\bimage editing\b|\bvideo editing\b|\bediting (task|method|framework)\b
-        |\bcontent (creation|generation)\b|\bvisual generation\b|\bvisual (tokenizer|autoencoder)\b
-        |\bmulti-view\b|\bvideo diffusion\b
-        |\bpersonaliz\w+ (image|video|subject)\b|\bsubject-driven\b
+        |\btext-to-3d\b|\bimage-to-3d\b|\b3d (asset|generation)\b
+        |\bpersonaliz\w+ (image|video|subject)\b|\bsubject-driven\b|\bmulti-subject\b
         |\bicon generation\b|\bposter\b|\bfont generation\b|\btext rendering\b|\btext-rendering\b
-        |\bgeneration benchmark\b
-        |\b(reinforcement learning|grpo|dpo|rlhf|policy optimization|reward model\w*)\b.{0,120}?
-          \b(diffusion|image|video|visual|flow matching|3d|generation)\b
-        |\b(diffusion|image|video|visual|flow matching|generation)\b.{0,120}?
-          \b(reinforcement learning|grpo|dpo|rlhf|policy optimization|reward model\w*)\b
-        |\bpreference (optimization|alignment)\b|\bbest[- ]of[- ]n\b|\bclassifier[- ]free guidance\b
-        |\bgeneval\b|\bdrawbench\b|\bhpsv2\b|\bpickscore\b|\bimagereward\b|\baesthetic score\b
-        |\bverifiable reward\w*|\brubric\b
+        |\bvisual generation\b|\bvisual (tokenizer|autoencoder)\b|\bcontent (creation|generation)\b
+        |\bimage editing\b|\bvideo editing\b|\b3d editing\b|\binpainting\b|\boutpainting\b
+        |\bediting (task|method|framework|benchmark)\b|\binstruction-based editing\b|\bdrag-based\b
+        |\bcontrolnet\b|\bip-adapter\b|\bstyle transfer\b|\bstylization\b
+        |\bidentity preservation\b|\blayout-to-image\b
+        |\bneural radiance field\b|\bnerf\b|\bnovel view synthesis\b|\bview synthesis\b
+        |\b3d gaussian splatting\b|\b3dgs\b|\bgaussian splatting\b
+        |\bsurface reconstruction\b|\bmesh reconstruction\b|\bmeshing\b
+        |\boccupancy (network|prediction|field)\b|\bsigned distance function\b|\bsdf\b
+        |\bpoint cloud\b|\bdepth estimation\b|\bmulti-view stereo\b|\bsparse view\b
+        |\bneural implicit\b|\bobject reconstruction\b|\bscene reconstruction\b
+        |\b3d reconstruction\b|\bsingle-view reconstruction\b|\bmulti-view reconstruction\b
+        |\b4d reconstruction\b|\b4d generation\b|\bdynamic 3d\b
+        |\bconsistency model\b|\bdistillation\b|\bone-step\b|\bfew-step\b
+        |\bmotion (generation|synthesis|transfer)\b|\bhuman motion\b
+        |\bwatermark\w*|\bprovenance\b|\bdeepfake\b
+        |\bacceleration\b|\bsparse attention\b
     """,
-    "llm_vlm": r"""
-        \b(large language model|llm|decoder-only|encoder-decoder)\b
+    # ---- skill v0.9.0: rl (all reinforcement learning, any modality) ----------
+    "rl": r"""
+        \b(reinforcement learning|rlhf|rlvr|rlaif|grpo|ppo|dpo|ipo|kto|orpo)\b
+        |\bpolicy (gradient|optimization)\b|\bactor[- ]critic\b|\bvalue function\b
+        |\bq[- ]learning\b|\bbandit\w*\b|\bmarkov decision process\b|\bmdp\b
+        |\bexploration\b|\bcredit assignment\b|\boffline (rl|reinforcement)\b
+        |\bmulti[- ]agent reinforcement learning\b|\bmarl\b|\bqmix\b|\bmappo\b
+        |\bmodel[- ]based reinforcement learning\b|\bmodel-based rl\b
+        |\breward model\w*|\breward modeling\b|\bprocess reward model\b|\boutcome reward model\b
+        |\bpreference (optimization|alignment|data)\b|\bverifiable reward\w*|\brubric\b
+        |\breward hacking\b|\boveroptimiz\w+|\bkl drift\b|\blength bias\b
+        |\bbest[- ]of[- ]n\b|\brejection sampling\b|\bself[- ]reward\w*\b
+        |\btest[- ]time reinforcement learning\b|\btest-time rl\b|\biterative rl\b|\bonline rl\b
+        |\bagentic rl\b|\breinforcement learning for (agents?|tool|reasoning|code)\w*
+        |\bdiffusion[- ]dpo\b|\bdecision transformer\b|\bconstitutional ai\b
+        |\bgeneval\b|\bdrawbench\b|\bhpsv2\b|\bpickscore\b|\bimagereward\b
+        |\bvlm[- ]as[- ]judge\b|\bvlfeedback\b|\bmmau\b|\brewardbench\b
+        |\bmultimodal (rlhf|preference|grpo)\b|\bdpo for vlm\b
+        |\bsim-to-real reinforcement learning\b|\brobot policy optimization\b
+    """,
+    # ---- skill v0.9.0: llm_mllm (language + multimodal models) ---------------
+    "llm_mllm": r"""
+        \b(large language model|llm|decoder-only|encoder-decoder|language model)\b
         |\bmixture[- ]of[- ]experts\b|\bmoe\b|\bstate[- ]space model\w*|\bmamba\b|\brwkv\b
         |\blinear attention\b|\bgqa\b|\bmqa\b|\brope\b|\bscaling law\w*
-        |\b(chain[- ]of[- ]thought|reasoning (model|distillation|trace|scaling)|test[- ]time compute|self-consistency)\b
-        |\bverifier\w*\b|\bprocess reward model\b|\boutcome reward model\b
-        |\b(llm[- ]?(based )?agent\w*|agentic (workflow|system)|tool use|function calling|react|multi[- ]agent|code agent|swe[- ]?bench|web agent|computer[- ]use agent)\b
-        |\b(quantiz\w+|kv[- ]cache|speculative decoding|pruning|inference accelerat\w+|serving throughput)\b
-        |\b(long[- ]context|context (extension|window|compression)|in-context learning)\b
-        |\b(rag|retrieval[- ]augmented|dense retrieval|re[- ]ranker|knowledge editing|model editing)\b
-        |\b(hallucinat\w+|factualit\w+|jailbreak\w*|guardrail\w*|safety alignment|watermarking|unlearning|memorization)\b
-        |\b(code generation|program synthesis|theorem prov\w+|mathematical reasoning|formal proof)\b
-        |\b(vision[- ]language model\w*|vlm\w*|multimodal llm|mllm|omni[- ]modal|vision encoder|visual encoder)\b
-        |\b(q[- ]former|resampler|connector|visual token\w*|visual instruction tuning|multimodal sft)\b
-        |\b(image caption\w+|video caption\w+|vqa|visual question answer\w+|visual grounding|referring expression|spatial reasoning)\b
-        |\b(video understanding|video[- ]llm|video question answer\w+|temporal grounding|moment retrieval)\b
-        |\b(gui agent|screen understanding|computer[- ]use|document understanding|chart understanding|ocr)\b
-        |\b(rlhf|ppo[- ]rlhf|rlaif|dpo|ipo|kto|orpo|preference (data|optimization|alignment)|grpo|rlvr|reward model\w*|reward modeling)\b
-        |\b(reward hacking|overoptimiz\w+|length bias|agentic rl|iterative rl|online rl|rejection sampling)\b
-        |\b(multimodal rlhf|mm[- ]rlhf|multimodal preference|multimodal grpo|vlm[- ]as[- ]judge|vlm reward model|vlfeedback)\b
+        |\bpre-?training\b|\bcontinued pre-?training\b|\bemergent abilit\w+|\bdata mixture\b
+        |\b(chain[- ]of[- ]thought|reasoning (model|distillation|trace|scaling))\b
+        |\btest[- ]time compute\w*|\binference[- ]time scaling\b|\bself-consistency\b|\bverifier\w*\b
+        |\bprocess reward model\b|\boutcome reward model\b|\breflection\b|\bself-correction\b
+        |\b(llm[- ]?(based )?agent\w*|agentic (workflow|system|pipeline))\b
+        |\btool use\b|\btool[- ]augmented\b|\bfunction calling\b|\breact\b|\bmulti[- ]agent\b
+        |\bcode agent\b|\bswe[- ]?bench\b|\bweb agent\b|\bcomputer[- ]use agent\b|\bagent memory\b
+        |\b(quantiz\w+|int4\b|int8\b|fp4\b|fp8\b)\b|\bkv[- ]cache\b|\bkey[- ]value cache\b
+        |\bspeculative decoding\b|\bdraft model\b|\bserving throughput\b|\bpruning\b
+        |\b(long[- ]context|context (extension|window|compression))\b|\bin-context learning\b|\bicl\b
+        |\b(rag|retrieval[- ]augmented|dense retrieval|passage rerank\w*|re[- ]ranker)\b
+        |\bknowledge editing\b|\bmodel editing\b|\bhallucinat\w+|\bfactualit\w+
+        |\bjailbreak\w*|\bguardrail\w*|\bsafety alignment\b|\bwatermarking\b|\bunlearning\b
+        |\bmemorization\b|\bcode generation\b|\bprogram synthesis\b|\btheorem prov\w+
+        |\b(vision[- ]language model\w*|vlm\w*|multimodal llm|mllm)\b
+        |\bomni[- ]modal\b|\bany-to-any\b|\bvision encoder\b|\bvisual encoder\b
+        |\bq[- ]former\b|\bresampler\b|\bvisual token\w*|\bprojector\b|\bvisual instruction tuning\b
+        |\b(image caption\w+|video caption\w+|vqa|visual question answer\w+|visual grounding)\b
+        |\b(spatial reasoning|compositional reasoning|attribute binding)\b|\bmultimodal (reasoning|cot)\b
+        |\b(video understanding|video[- ]llm|video[- ]lm|streaming video)\b
+        |\b(video question answer\w+|temporal grounding|moment retrieval|temporal localization)\b
+        |\bgui agent\b|\bscreen understanding\b|\bmobile gui\b|\bscreenshot agent\b
+        |\b(document (understanding|vqa)\b|chart understanding\b|ocr\b|table recognition\b)
     """,
+    # ---- skill v0.9.0: world_embodied --------------------------------------
+    "world_embodied": r"""
+        \bworld model\w*\b|\bjepa\b|\bdreamer\w*\b|\blatent dynamics\b
+        |\bneural simulator\b|\blearned simulator\b|\bgenerative simulator\b
+        |\bvideo prediction\b|\bworld action model\b|\bworld-action model\b|\baction-conditioned\b
+        |\binteractive world model\b|\bphysical world model\b|\bplanning with world model\b
+        |\bembodied\b|\brobot\w*\b|\bhumanoid\b|\bmanipulat\w+\b|\bgrasp\w*\b|\bdexterous\b
+        |\bvla\b|\bvision-language-action\b|\bnavigation\b|\blocomo(tion|otion)\b|\bwhole-body\b
+        |\bmanipulator\b|\brobot arm\b|\bquadruped\b|\bdrone\b|\buav\b|\bmobile manipulation\b
+        |\btactile\b|\bvisuotactile\b|\bpropriocept\w+\b|\bforce (feedback|control)\b
+        |\bsim-to-real\b|\bsim2real\b|\bdomain randomization\b|\bhousehold\b
+        |\bpolicy (learning|optimization|distillation)\b|\bdiffusion polic\w+\b|\baction chunk\w*\b
+        |\bteleoperat\w+\b
+    """,
+    # ---- skill v0.9.0: duplex_speech ----------------------------------------
     "duplex_speech": r"""
         \b(tts|text-to-speech|speech synthesis|speech generation)\b
         |\bvoice (cloning|conversion|design|identity)\b|\bvoice (agent|assistant|interaction)\b
@@ -268,20 +328,6 @@ POOL_EXTRA = {
           .{0,140}?\b(speech|audio|tts|voice|spoken|asr)\b
         |\b(speech|audio|tts|voice|spoken|asr)\b.{0,140}?
           \b(reinforcement learning|rlhf|grpo|rlaif|rlvr|dpo|reward model\w*|preference optimiz\w+)\b
-    """,
-    "world_embodied": r"""
-        \bembodied\b|\brobot\w*\b|\bhumanoid\b|\bmanipulat\w+\b|\bgrasp\w*\b|\bdexterous\b
-        |\bvla\b|\bvision-language-action\b|\bworld model\b|\bjepa\b|\bnavigation\b
-        |\blocomo(tion|otion)\b|\bwhole-body\b|\bmanipulator\b|\brobot arm\b|\bquadruped\b|\bdrone\b|\buav\b
-        |\btactile\b|\bvisuotactile\b|\bpropriocept\w+\b|\bforce (feedback|control)\b
-        |\bsim-to-real\b|\bsim2real\b|\bdomain randomization\b|\bembodied (ai|agent|question|reasoning)\b
-        |\bhousehold\b|\bscene (understanding|reconstruction)\b|\b3d (reconstruction|scene)\b
-        |\bpolicy (learning|optimization|distillation)\b|\bdiffusion polic\w+\b|\baction chunk\w*\b
-        |\bplanning\b|\btrajectory (prediction|optimization)\b|\bteleoperat\w+\b|\breward model\w*.*\brobot
-        \b(reinforcement learning|policy optimization|policy gradient|sim-to-real|domain randomization|reward shaping|reward model\w*)\b
-          .{0,120}?\b(robot|manipulat\w+|embodied|vla|locomotion|grasping|humanoid|dexterous|simulation|simulator)\b
-        |\b(robot|manipulat\w+|embodied|vla|locomotion|grasping|humanoid|dexterous)\b.{0,120}?
-          \b(reinforcement learning|policy optimization|policy gradient|reward shaping|reward model\w*|sim-to-real)\b
     """,
 }
 
@@ -447,7 +493,7 @@ def cmd_spec(a) -> int:
     A(f"你负责其中一部分论文的**手写分析元数据**。产物是一个 Python 模块文件 `meta_<x>.py`，")
     A("定义一个顶层字典 `META`，把 arxiv id 映射到分析字段。")
     A("")
-    A(f"全天上限 {DAILY_TOTAL} 篇，4 个 axis × 10 个 direction；每篇论文只出现在一个 direction 里。")
+    A(f"全天上限 {DAILY_TOTAL} 篇，{len(AXES)} 个 axis × {len(DIR_BASE)} 个 direction；每篇论文只出现在一个 direction 里。")
     A("")
     A("## 输出文件格式（严格遵守）")
     A("")
@@ -761,7 +807,7 @@ def cmd_render(a) -> int:
         L.append("")
         L.append(f"**Generated**: {a.generated}")
         L.append("")
-        L.append(f"**Source**: arXiv cs.CV, cs.SD, eess.AS, cs.CL, cs.AI, cs.RO, cs.LG, cs.IR "
+        L.append(f"**Source**: arXiv {', '.join(CATS)} "
                  f"submissions, listing day {a.listing} (announced {a.announced})")
         L.append("")
         L.append(f"**Batch window**: {a.win_a} .. {a.win_b}（arXiv 公告批次窗口按 listing 日逐段相接："
@@ -778,7 +824,7 @@ def cmd_render(a) -> int:
                  if rows_all else
                  "**Selection**: 0 papers（本批次该 axis 无够格论文，按规则不凑数）")
         L.append("")
-        L.append(f"**Day total**: {day_total} papers across 4 axes (target {DAILY_TOTAL})")
+        L.append(f"**Day total**: {day_total} papers across {len(AXES)} axes (target {DAILY_TOTAL})")
         L.append("")
         L.append(f"**Scope**: {scope}")
         L.append("")
@@ -1041,8 +1087,13 @@ def cmd_verify(a) -> int:
             errs.append(f"{ax} report: wild-card without declaration")
         if re.search(r"wild[-_ ]?card", etxt, re.I):
             errs.append(f"{ax} entry: contains 'wild-card' marker (must not)")
+        # placeholder scan: skip the affiliation lines, because an affiliation
+        # is copied verbatim from the PDF and may legitimately read "Meta TBD"
+        def _no_aff(t: str) -> str:
+            return "\n".join(ln for ln in t.splitlines()
+                             if not ln.startswith("**Affiliation**:"))
         for tok in ("TODO", "FIXME", "XXX", "TBD", "PLACEHOLDER"):
-            if tok in rtxt or tok in etxt:
+            if tok in _no_aff(rtxt) or tok in etxt:
                 errs.append(f"{ax}: placeholder {tok} found")
 
     referenced = set()
@@ -1113,10 +1164,17 @@ def cmd_index(a) -> int:
     rows = re.findall(r"^\| \[(\d{4}-\d{2}-\d{2})\]\(daily_arxiv_digest/", text, re.M)
     if not rows:
         raise SystemExit("[FATAL] no toc rows found in index.md")
-    newest = rows[0]
-    anchor_row = f"| [{newest}](daily_arxiv_digest/"
-    pos = text.index(anchor_row)
-    text = text[:pos] + toc_row + "\n" + text[pos:]
+    marker = "<!--TOC_INSERT-->"
+    if marker in text:
+        # explicit insertion point (used when the newest caliber opened a new
+        # table whose header has no data rows yet)
+        pos = text.index(marker) + len(marker)
+        text = text[:pos] + "\n" + toc_row + text[pos:]
+    else:
+        newest = rows[0]
+        anchor_row = f"| [{newest}](daily_arxiv_digest/"
+        pos = text.index(anchor_row)
+        text = text[:pos] + toc_row + "\n" + text[pos:]
 
     secs = re.findall(r"^## (\d{4}-\d{2}-\d{2})", text, re.M)
     if not secs:

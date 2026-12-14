@@ -36,22 +36,31 @@ Daily arXiv paper collection, filtering, summarization, and reading notes.
 
 ## 项目结构
 
-本项目收纳**每日 arXiv 论文日报**：抓取 8 个分类（cs.CV / cs.SD / eess.AS / cs.CL /
-cs.AI / cs.RO / cs.LG / cs.IR）的最新公告批次，按 **4 个 axis × 10 个 direction**
-各出排名报告与条目目录，当天目标 **60 篇**。
+本项目收纳**每日 arXiv 论文日报**：抓取 10 个分类（cs.CV / cs.CL / cs.AI / cs.LG /
+cs.RO / cs.SD / cs.IR / eess.AS / cs.SE / cs.HC）的最新公告批次，按 **5 个 axis × 9 个 direction**
+各出排名报告与条目目录，当天目标 **100 篇**。
 
-现行口径（`mine-arxiv-daily-digest` skill **v0.8.1**；4 轴 × 10 direction 的结构自
-2026-11-09 的 v0.8.0 起，v0.8.1 只澄清 direction 归类的 tie-break，见下）：
+现行口径（`mine-arxiv-daily-digest` skill **v0.9.0**；5 轴 × 9 direction 的结构自
+2026-12-14 起）：
 
 | axis | direction | 覆盖范围 |
 | --- | --- | --- |
-| `aigc_visual` | `aigc_generation` / `aigc_editing` / `aigc_rl` | AIGC 图像 / 视频 / 3D / 4D 生成与编辑，含面向视觉生成的 RL、偏好优化与奖励模型 |
-| `llm_vlm` | `llm_core` / `vlm_core` / `llm_vlm_rl` | LLM 本体（架构 / 训练 / 推理效率 / 长上下文 / 评测）、VLM 本体（多模态理解 / GUI / 文档）、以及两者的 RL 与偏好优化 |
+| `aigc_3d` | `aigc_generation` / `aigc_editing` / `recon_3d` | AIGC 图像 / 视频 / 3D / 4D 生成与编辑；3D 重建（NeRF / 3DGS / 深度 / 占据）独立成 direction |
+| `rl` | `rl_general` | 强化学习通用线（算法 / 对齐 / 奖励模型 / agent RL），**不再按底模模态分轴** |
+| `llm_mllm` | `llm_mllm` | LLM 本体（架构 / 训练 / 推理效率 / 长上下文 / 评测）+ VLM 本体（多模态理解 / GUI / 文档）合并为单 direction |
+| `world_embodied` | `world_model` / `embodied` | 世界模型（JEPA / 潜动力学 / 模型式 RL）+ 具身 AI / VLA / 机器人学习 |
 | `duplex_speech` | `duplex_speech_core` / `speech_rl` | 全双工 / 实时 / 流式语音 LM、speech-to-speech、语音助手、TTS / 克隆 / 转换；语音与音频 LM 的 RL（GRPO / DPO / 语音奖励模型） |
-| `world_embodied` | `world_model` / `embodied_ai` | 世界模型（JEPA / 潜动力学 / 模型式 RL）+ 具身 AI / VLA / 机器人学习，含面向具身任务的 RL |
 
 **口径变更**：
 
+- **2026-12-14 起（v0.9.0）**：4 轴 × 10 direction → **5 轴 × 9 direction**，日目标
+  **60 篇 → 100 篇**，分类 8 个 → **10 个**（加入 `cs.SE` / `cs.HC`）。三处结构变化：
+  1. **新增 `recon_3d`**：3D 重建从 `aigc_generation` 里独立成 direction；
+  2. **强化学习独立成 `rl` 轴**（唯一 direction `rl_general`），原散在各轴的 RL 论文统一归此；
+  3. 原 `llm_vlm` 轴的 `llm_core` / `vlm_core` / `llm_vlm_rl` 三格**合并为单 direction `llm_mllm`**。
+  ⚠️ **放置规则第 1 条优先**：训练方法用了 RL / 偏好优化 → `rl_general`，
+  **不管底模模态**（RL + 图像生成 → `rl_general` 而不是 `aigc_generation`）；
+  唯一例外是**语音 / 音频模型上的 RL → `speech_rl`**。
 - **2026-11-24 起（v0.8.1）**：只澄清 **direction 归类的 tie-break**，不动轴结构、
   配额与任何选稿结果。规则：**RL 归 `*_rl` direction，判据是「训练方法」而不是「论文标题更像什么」**——
   用 RL（GRPO / DPO / "full-duplex RL" / 奖励模型 / turn-taking 与 interruption 的 RL）
@@ -70,20 +79,18 @@ cs.AI / cs.RO / cs.LG / cs.IR）的最新公告批次，按 **4 个 axis × 10 �
   原 `rl_core` 并入 `world_embodied`、`rl_llm` 与纯文本 LLM 的 RL 退出跟踪范围，
   语音合成并入 `duplex_speech`，纯音乐生成降级为 wild-card。
 
-**方法学优先**：视觉生成侧的 RL 归 `aigc_visual` 轴，具身任务的 RL 归 `world_embodied` 轴，
-语音 / 音频 LM 的 RL 归 `duplex_speech` 轴的 `speech_rl` direction；
-**纯文本 LLM 的 RL 不再是独立跟踪线**，但当它服务于 VLM 或作为
-`llm_vlm_rl` direction（多模态 RLHF / DPO / GRPO、奖励模型、reward hacking）时仍会入选。
-⚠️ **双命中时 RL 优先（v0.8.1）**：一篇论文同时命中本体方向与 `*_rl` direction 时，
-按**训练方法**归类——只要 RL 确实作用在语音 / 音频 / 全双工模型上，就归 `speech_rl`，
-哪怕全双工模型是标题与主要贡献（Duopra 即此例）。
+**方法学优先（v0.9.0）**：**训练方法用了 RL / 偏好优化就归 `rl_general`**，
+不看底模模态；唯一例外是作用在**语音 / 音频模型**上的 RL → `speech_rl`。
+`world_model` 与 `embodied` 的分界仍是「是否面向机器人 / 具身任务的执行闭环」；
+`aigc_generation` 与 `recon_3d` 的分界是「是否产出 3D 表示（NeRF / 3DGS / 点云 / 深度场）」，
+纯 3D 重建工作不再算作生成。
 
 **两级弹性配额**：
 
-- **axis 级**：`AXIS_BASE = {aigc_visual:15, llm_vlm:18, duplex_speech:12, world_embodied:15}`
-  （合 60），单个 axis 上限 `AXIS_CAP = 20`；富余名额按富余量依次重分配到候选最充裕的 axis。
-- **direction 级**：`DIR_BASE = {aigc_generation:8, aigc_editing:4, aigc_rl:3, llm_core:8,
-  vlm_core:5, llm_vlm_rl:5, duplex_speech_core:8, speech_rl:4, world_model:7, embodied_ai:8}`；
+- **axis 级**：`AXIS_BASE = {aigc_3d:30, rl:21, llm_mllm:22, world_embodied:18, duplex_speech:9}`
+  （合 100），单个 axis 上限 `AXIS_CAP = 35`；富余名额按富余量依次重分配到候选最充裕的 axis。
+- **direction 级**：`DIR_BASE = {aigc_generation:18, aigc_editing:5, recon_3d:7, rl_general:21,
+  llm_mllm:22, world_model:7, embodied:11, duplex_speech_core:6, speech_rl:3}`；
   薄 direction **让出名额而不是被填充**（`speech_rl` 发不满是正常结果，不得凑数）。
 - **wild-card**：每 direction 1–2 条，须在报告开头声明数量与原因，
   并逐条标注 `[wild-card=yes]`。
@@ -95,6 +102,9 @@ cs.AI / cs.RO / cs.LG / cs.IR）的最新公告批次，按 **4 个 axis × 10 �
   判据：`select` 的校验是 `dir_over ≤ max(dir_under, axis_surplus)`，
   其中 `axis_surplus = axis_count − dir_base_sum`；因此「某 direction 超基准」时，
   同 axis 必须有等量的 under 才放得过。
+  ⚠️ **v0.9.0 的方向内排序把 `relevance >= 9` 放在分数之前**
+  （`-(relevance>=9), -final_score, published 倒序, id`），
+  否则 rel8/quality10 会压过 rel9/quality0，违反「rel≥9 必进」。
 - 评分 `final = 0.7 × relevance + 0.3 × quality`；`relevance >= 9` 必进。
 
 ```
@@ -119,6 +129,26 @@ codex_temp/<date>/             # 每次运行的临时目录，报告写完后�
   `spec`（生成 `meta_spec.md` 与分工文件）→ `checkmeta` → `render` → `verify`；
   `index` 把 `codex_temp/<date>/index_section.md`（须含 `<!--SPLIT-->` 分隔符）
   插入 `index.md` 的目录表与详情章节。
+  ⚠️ v0.9.0 起 `index` 支持可选的 `<!--TOC_INSERT-->` 标记：
+  新口径开新目录表时把 TOC 行插到该标记之后；没有标记时回退到旧的「插到最新日期行之前」逻辑。
+- `digest_common.py` — **skill v0.9.0 配额常量的权威副本（入库）**：
+  `AXES` / `AXIS_BASE` / `DIR_BASE` / `AXIS_DIRS` / `DAILY_TOTAL=100` / `AXIS_CAP=35` /
+  `CATS`（10 个分类）。`codex_temp/_tools/common.py` 只是 re-export 的薄壳，
+  **口径改动只改这里**，不要改临时目录里的副本。
+- `solver.py` — **两级弹性配额求解器（入库）**：先枚举每个 axis 可行的
+  (direction 数量组合 → 最优配置)，再在日总量维度上做 **DP** 合并
+  （5 轴下笛卡尔积 36⁵ ≈ 60M 组合不可行；目标函数跨轴可加，因此按日总量保留最优部分分配，
+  求解约 0.2 秒）。方向内排序为 `-(relevance>=9), -final_score, published 倒序, id`，
+  保证 skill 硬规则 1「relevance >= 9 必进」优先于纯分数排序。
+  用法：`python -X utf8 solver.py <workdir>`，产出 `selection_input.json` 与
+  `selection_solver.json`（后者是配额审计轨迹，临时目录清理后不再保留）。
+
+⚠️ **入库的管线脚本与 `codex_temp/_tools/` 的关系**：`codex_temp/` 在 `.gitignore` 里，
+其中的工作副本（打分、机构核对、摘要注入、index 填充等）不入库；
+但**口径常量与配额求解必须留在 `project_handbook/project_tools/digest/`**，
+否则换机器 / 新克隆仓库时 v0.9.0 的配额就丢了。
+`codex_temp/_tools/common.py` 与 `codex_temp/_tools/solver.py` 已改为指向入库版本的薄壳，
+改动时改入库版、并保持两处一致。
 
 ⚠️ **arXiv API 会按主机限流**（2026-11-16 实测）：`https://export.arxiv.org/api/query`
 可持续返回 `429 Rate exceeded.`，而 `https://arxiv.org/api/query` 与
