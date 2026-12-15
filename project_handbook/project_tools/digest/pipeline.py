@@ -1165,10 +1165,14 @@ def cmd_index(a) -> int:
     if not rows:
         raise SystemExit("[FATAL] no toc rows found in index.md")
     marker = "<!--TOC_INSERT-->"
-    if marker in text:
+    # the marker only counts when it stands on its own line: older notes
+    # sections quote the literal string in prose (e.g. handoff hints), and a
+    # bare substring search would insert the row inside that prose.
+    m_marker = re.search(r"(?m)^<!--TOC_INSERT-->[ \t]*$", text)
+    if m_marker:
         # explicit insertion point (used when the newest caliber opened a new
         # table whose header has no data rows yet)
-        pos = text.index(marker) + len(marker)
+        pos = m_marker.end()
         text = text[:pos] + "\n" + toc_row + text[pos:]
     else:
         newest = rows[0]
